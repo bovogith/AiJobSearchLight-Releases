@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AiJobSearchLight - 무료 다운로드</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
+      --code-bg: #0b1120;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --accent-hover: #0369a1;
+        --border: #e2e8f0;
+        --code-bg: #f1f5f9;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 760px;
+      margin: 48px auto;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .subtitle { color: var(--muted); margin: 0 0 24px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .meta {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+    ul { padding-left: 20px; margin: 8px 0 0; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h1>AiJobSearchLight</h1>
+      <p class="subtitle">고용24 채용공고를 PC 로컬에서 수집·검색·매칭하는 무료 Windows 데스크톱 앱</p>
+      <div class="actions">
+        <a id="download-btn" class="btn btn-primary" href="https://github.com/bovogith/AiJobSearchLight-Releases/releases/latest">
+          Windows 포터블 다운로드
+        </a>
+        <a id="checksum-btn" class="btn btn-secondary" href="https://github.com/bovogith/AiJobSearchLight-Releases/releases/latest">
+          SHA256SUMS.txt 보기
+        </a>
+      </div>
+      <p id="release-meta" class="meta">최신 릴리스 정보를 불러오는 중...</p>
+    </section>
+
+    <section class="card">
+      <h2>Windows 실행 안내 (SmartScreen)</h2>
+      <p>
+        무료 배포 앱으로 유료 코드 서명이 적용되어 있지 않아, 첫 실행 시
+        <strong>"Windows의 PC 보호"</strong> 팝업이 표시될 수 있습니다.
+      </p>
+      <ul>
+        <li>팝업에서 <strong>추가 정보</strong>를 클릭한 뒤 <strong>실행</strong>을 눌러 실행할 수 있습니다.</li>
+        <li>다운로드한 파일의 위변조 여부는 아래 SHA-256 무결성 검증으로 확인할 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>파일 무결성 검증 (SHA-256)</h2>
+      <p>PowerShell에서 다운로드한 파일의 해시값을 계산해 <code>SHA256SUMS.txt</code>와 비교하세요.</p>
+      <pre><code id="verify-cmd">Get-FileHash .\AiJobSearchLight-0.1.0-portable.exe -Algorithm SHA256</code></pre>
+    </section>
+  </main>
+
+  <script>
+    const REPO_SLUG = 'bovogith/AiJobSearchLight-Releases';
+    const releasesUrl = `https://github.com/${REPO_SLUG}/releases/latest`;
+
+    async function loadLatestRelease() {
+      const metaEl = document.getElementById('release-meta');
+      const downloadBtn = document.getElementById('download-btn');
+      const checksumBtn = document.getElementById('checksum-btn');
+      const verifyCmd = document.getElementById('verify-cmd');
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO_SLUG}/releases/latest`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const release = await res.json();
+
+        const exeAsset = (release.assets || []).find((a) => a.name.toLowerCase().endsWith('.exe'));
+        const sumAsset = (release.assets || []).find((a) => a.name.toUpperCase() === 'SHA256SUMS.TXT');
+
+        if (exeAsset) {
+          downloadBtn.href = exeAsset.browser_download_url;
+          const sizeMb = (exeAsset.size / (1024 * 1024)).toFixed(1);
+          downloadBtn.textContent = `Windows 다운로드 (${exeAsset.name}, ${sizeMb} MB)`;
+          verifyCmd.textContent = `Get-FileHash .\\${exeAsset.name} -Algorithm SHA256`;
+        } else {
+          downloadBtn.href = release.html_url || releasesUrl;
+        }
+
+        if (sumAsset) {
+          checksumBtn.href = sumAsset.browser_download_url;
+        } else {
+          checksumBtn.href = release.html_url || releasesUrl;
+        }
+
+        const date = release.published_at ? new Date(release.published_at).toLocaleDateString('ko-KR') : '';
+        metaEl.textContent = `최신 버전: ${release.tag_name}${date ? ` · 배포일: ${date}` : ''}`;
+      } catch {
+        downloadBtn.href = releasesUrl;
+        checksumBtn.href = releasesUrl;
+        metaEl.textContent = 'GitHub Releases 페이지에서 최신 버전을 다운로드할 수 있습니다.';
+      }
+    }
+
+    loadLatestRelease();
+  </script>
+</body>
+</html>
